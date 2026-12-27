@@ -3,11 +3,23 @@
 #include "m1snd.h"
 
 static int cmd_latch, snk_sound_register;
+static bool latched_irq;
+
+// Psycho Soldier holds IRQ until the Z80 acknowledges all pending sources
+// at 0xf800. Bit 2 is the command busy flag and does not drive IRQ.
+static void update_snk_status(int status)
+{
+	bool was_pending = (snk_sound_register & 0x0b) != 0;
+	snk_sound_register = status;
+	bool pending = (status & 0x0b) != 0;
+	if (latched_irq && pending != was_pending)
+		cpu_set_irq_line(0, 0, pending ? ASSERT_LINE : CLEAR_LINE);
+}
 
 static READ_HANDLER( latch_r )
 {
 //	printf("Rd %x from latch\n", cmd_latch);
-	snk_sound_register &= ~0xc;
+	if (!latched_irq) snk_sound_register &= ~0xc;
 //	cpu_set_irq_line(0, IRQ_LINE_NMI, CLEAR_LINE);
 	return cmd_latch;
 }
@@ -15,13 +27,13 @@ static READ_HANDLER( latch_r )
 static void SNK_SendCmd(int cmda, int cmdb)
 {
 	cmd_latch = cmda;
-	snk_sound_register |= 0x08 | 0x04;
+	update_snk_status(snk_sound_register | 0x0c);
 
 //	cpu_set_irq_line(0, IRQ_LINE_NMI, ASSERT_LINE);
 }
 
 static WRITE_HANDLER( snk_sound_register_w ){
-	snk_sound_register &= (data>>4);
+	update_snk_status(snk_sound_register & (data >> 4));
 }
 
 static READ_HANDLER( snk_sound_register_r ){
@@ -30,12 +42,12 @@ static READ_HANDLER( snk_sound_register_r ){
 
 void snk_sound_callback0_w( int state ){ /* ? */
 //	printf("IRQ0: %d\n", state);
-	if( state ) snk_sound_register |= 0x01;
+	if (state) update_snk_status(snk_sound_register | 0x01);
 }
 
 void snk_sound_callback1_w( int state ){ /* ? */
 //	printf("IRQ1: %d\n", state);
-	if( state ) snk_sound_register |= 0x02;
+	if (state) update_snk_status(snk_sound_register | 0x02);
 }
 
 static MEMORY_READ_START( YM3526_Y8950_readmem_sound )
@@ -82,7 +94,9 @@ static void snk_timer(int refcon)
 
 static void SNK_Init(long foo)
 {
-	timer_set(1.0/120.0, 0, snk_timer);
+	const char *set = games[curgame].zipname;
+	latched_irq = !strcmp(set, "psychos") || !strcmp(set, "psychosj");
+	if (!latched_irq) timer_set(1.0/120.0, 0, snk_timer);
 
 	snk_sound_register = 0;
 

@@ -42,6 +42,7 @@ typedef struct CPUTimeT
 	unsigned int cycles_run_this_frame;
 } CPUTimeT;
 
+static double virtual_time;
 static double cur_frame_time;	// time spent in the current frame
 static double cur_frame_left;	// time left in the frame
 static double runtime;		// time to run current set of CPU slices
@@ -221,6 +222,7 @@ void timer_run_frame(void)
 //		printf("final runtime = %f\n", runtime);
 
 		// update timers
+		virtual_time += runtime;
 		timer_update_all_timers(runtime);
 
 		// activate any newly-spawned timers
@@ -272,7 +274,7 @@ void timer_init(long dsprate, double framerate)
 	int i;
 
 	slices_per_frame = 1;
-	cur_frame_time = 0.0;
+	virtual_time = cur_frame_time = 0.0;
 	cur_frame_left = 0.0;
 	cur_cpu = -1;
 	dsp_sec_to_cycles = 1.0/(double)dsprate;
@@ -384,6 +386,11 @@ void timer_set_slices(int slices)
 }
 
 // get time inside current cpu
+double timer_virtual_time(void)
+{
+	return virtual_time + timer_get_cur_cpu_time();
+}
+
 double timer_get_cur_cpu_time(void)
 {
 	double rtime;

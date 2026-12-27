@@ -51,6 +51,7 @@ void timer_remove(TimerT *tptr);
 void timer_run_frame(void);
 void timer_yield(void);
 double timer_get_cur_cpu_time(void);
+double timer_virtual_time(void);
 double timer_get_cur_dsp_time(void);
 double timer_timeelapsed(TimerT *tptr);
 void timer_enable(TimerT *tptr, int enable);

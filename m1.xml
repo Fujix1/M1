@@ -17868,6 +17868,18 @@
 			<rom name="u137" size="262144" crc="cd037524" sha1="1f4accc909d73068fe16feb27dfe0c6f19234af1" offset="0"/>
 		</region>
 	</game>
+	<game name="secretag" board="Sly Spy">
+		<description>Secret Agent (World, revision 3)</description>
+		<year>1989</year>
+		<manufacturer>Data East Corporation</manufacturer>
+		<m1data default="37" stop="1" min="1" max="32768"/>
+		<region type="cpu1" size="65536">
+			<rom name="fb10.5h" size="65536" crc="dfd2ff25" sha1="3dcd6d50b92b49daae4b51581abe9c95f764e848" offset="0"/>
+		</region>
+		<region type="samp1" size="131072">
+			<rom name="fa11.11k" size="131072" crc="4e547bad" sha1="655eda4d00f8846957ed40dcbf750fba3ce19f4e" offset="0"/>
+		</region>
+	</game>
 	<game name="sectionz" board="Ghosts and Goblins">
 		<description>Section Z (set 1)</description>
 		<year>1985</year>
@@ -18745,8 +18757,8 @@
 			<rom name="792a12.2s" size="2097152" crc="da8fcdd5" sha1="daa7b3a086ada69e93c3d7cd9130befc79e422dc" offset="600000"/>
 		</region>
 	</game>
-	<game name="slyspy" board="Sly Spy">
-		<description>Sly Spy (US revision 3)</description>
+	<game name="slyspy" board="Sly Spy" romof="secretag">
+		<description>Sly Spy (US, revision 4)</description>
 		<year>1989</year>
 		<manufacturer>Data East USA</manufacturer>
 		<m1data default="37" stop="1" min="1" max="32768"/>

@@ -289,8 +289,9 @@ void StreamSys_Run(signed short *out, long samples)
 			}
 		}
 
-		*out++ = accL;
-		*out++ = accR;
+		/* Multiple chips can exceed full scale. Never wrap to opposite polarity. */
+		*out++ = accL > 32767 ? 32767 : accL < -32768 ? -32768 : (INT16)accL;
+		*out++ = accR > 32767 ? 32767 : accR < -32768 ? -32768 : (INT16)accR;
 	}
 
 	// phase 3: flush the streams back to nothing

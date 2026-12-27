@@ -78,16 +78,28 @@ static MEMORY_WRITE_START( fuuki32_sound_writemem )
 MEMORY_END
 
 static PORT_READ_START( fuuki32_sound_readport )
+#ifdef M1_YMFM_OPL
+	{ 0x40, 0x40, YMF278B_status_port_0_r },
+	{ 0x45, 0x45, YMF278B_data_port_0_r },
+#else
 	{ 0x40, 0x40, YMF262_status_0_r },
+#endif
 PORT_END
 
 static PORT_WRITE_START( fuuki32_sound_writeport )
 	{ 0x00, 0x00, fuuki32_sound_bw_w },
 	{ 0x30, 0x30, MWA_NOP },
+#ifdef M1_YMFM_OPL
+	{ 0x40, 0x40, YMF278B_control_port_0_A_w },
+	{ 0x41, 0x41, YMF278B_data_port_0_A_w },
+	{ 0x42, 0x42, YMF278B_control_port_0_B_w },
+	{ 0x43, 0x43, YMF278B_data_port_0_B_w },
+#else
 	{ 0x40, 0x40, YMF262_register_A_0_w },
 	{ 0x41, 0x41, YMF262_data_A_0_w },
 	{ 0x42, 0x42, YMF262_register_B_0_w },
 	{ 0x43, 0x43, YMF262_data_B_0_w },
+#endif
 	{ 0x44, 0x44, YMF278B_control_port_0_C_w },
 	{ 0x45, 0x45, YMF278B_data_port_0_C_w },
 PORT_END
@@ -98,7 +110,11 @@ static struct YMF278B_interface ymf278b_interface =
 	{ YMF278B_STD_CLOCK },
 	{ REGION_SOUND1 },
 	{ YM3012_VOL(50, MIXER_PAN_LEFT, 50, MIXER_PAN_RIGHT) },
+#ifdef M1_YMFM_OPL
+	{ irqhandler }
+#else
 	{ 0 }
+#endif
 };
 
 static struct YMF262interface ymf262_interface =
@@ -127,7 +143,9 @@ M1_BOARD_START( fuukifg3 )
 	MDRV_CPU_MEMORY(fuuki32_sound_readmem,fuuki32_sound_writemem)
 	MDRV_CPU_PORTS(fuuki32_sound_readport,fuuki32_sound_writeport)
 
+#ifndef M1_YMFM_OPL
 	MDRV_SOUND_ADD(YMF262, &ymf262_interface)
+#endif
 	MDRV_SOUND_ADD(YMF278B, &ymf278b_interface)
 M1_BOARD_END
 

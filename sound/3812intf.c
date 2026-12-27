@@ -65,8 +65,10 @@ int YM3812_sh_start(const struct MachineSound *msound)
 	intf_3812 = msound->sound_interface;
 	if( intf_3812->num > MAX_3812 ) return 1;
 
-	if (0) //options.use_filter)
-		rate = intf_3812->baseclock/72;
+#ifdef M1_YMFM_OPL
+	/* Generate at the chip rate; M1 streams resample to the output rate. */
+	rate = intf_3812->baseclock/72;
+#endif
 
 	/* Timer state clear */
 	memset(Timer_3812,0,sizeof(Timer_3812));
@@ -186,8 +188,9 @@ int YM3526_sh_start(const struct MachineSound *msound)
 	if( intf_3526->num > MAX_3526 ) return 1;
 
 
-	if (0) //options.use_filter)
-		rate = intf_3526->baseclock/72;
+#ifdef M1_YMFM_OPL
+	rate = intf_3526->baseclock/72;
+#endif
 
 	/* Timer state clear */
 	memset(Timer_3526,0,sizeof(Timer_3526));
@@ -270,10 +273,17 @@ static void timer_callback_8950(int param)
 {
 	int n=param>>1;
 	int c=param&1;
+#ifdef M1_YMFM_OPL
+	Timer_8950[param] = 0;
+#endif
 	Y8950TimerOver(n,c);
 }
 static void TimerHandler_8950(int c,double period)
 {
+#ifdef M1_YMFM_OPL
+	if (Timer_8950[c]) timer_remove(Timer_8950[c]);
+	Timer_8950[c] = period ? timer_set(period, c, timer_callback_8950) : 0;
+#else
 	if( period == 0 )
 	{	/* Reset FM Timer */
 		timer_enable(Timer_8950[c], 0);
@@ -282,6 +292,7 @@ static void TimerHandler_8950(int c,double period)
 	{	/* Start FM Timer */
 		timer_adjust(Timer_8950[c], period, c, 0);
 	}
+#endif
 }
 
 
@@ -356,8 +367,10 @@ int Y8950_sh_start(const struct MachineSound *msound)
 		Y8950SetIRQHandler   (i, IRQHandler_8950, i);
 		Y8950SetUpdateHandler(i, stream_update, stream_8950[i]);
 
+#ifndef M1_YMFM_OPL
 		Timer_8950[i*2+0] = timer_alloc(timer_callback_8950);
 		Timer_8950[i*2+1] = timer_alloc(timer_callback_8950);
+#endif
 	}
 	return 0;
 }
@@ -403,4 +416,3 @@ READ_HANDLER( Y8950_read_port_1_r ) {
 }
 
 #endif
-

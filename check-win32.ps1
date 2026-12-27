@@ -1,9 +1,10 @@
+param([string]$Path = 'build/m1.dll')
 $ErrorActionPreference = 'Stop'
 if ([Environment]::Is64BitProcess) {
-    & "$env:windir\SysWOW64\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath
+    & "$env:windir\SysWOW64\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath $Path
     exit $LASTEXITCODE
 }
-$dll = (Resolve-Path "$PSScriptRoot\build\m1.dll").Path
+$dll = (Resolve-Path "$PSScriptRoot\$Path").Path
 Add-Type @"
 using System;
 using System.Runtime.InteropServices;
